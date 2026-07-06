@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Month 3 Diary — KamiLimu Cohort 10</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Kalam:wght@400;700&family=Caveat:wght@500;700&display=swap');
+
+:root{
+  --paper: #FBF3E2;
+  --paper-shadow: #E7DBC0;
+  --ink: #3A2E2A;
+  --ink-soft: #7A6A5E;
+  --pink: #FF6FA0;
+  --pink-soft: #FFD9E6;
+  --yellow: #FFD54F;
+  --yellow-soft: #FFF3C4;
+  --mint: #6FCF97;
+  --mint-soft: #DCF6E6;
+  --sky: #6EC6FF;
+  --sky-soft: #DCF1FF;
+  --coral: #FF7A5C;
+  --coral-soft: #FFE0D6;
+  --purple: #B79CFF;
+  --purple-soft: #ECE3FF;
+  --white: #FFFDF8;
+}
+
+*{ box-sizing:border-box; margin:0; padding:0; }
+
+html,body{
+  width:100%; height:100%;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:'Kalam', cursive;
+  overflow:hidden;
+}
+
+.stage{
+  position:relative;
+  width:100vw; height:100vh;
+  display:flex; align-items:center; justify-content:center;
+  background:
+    radial-gradient(circle at 8px 8px, rgba(58,46,42,0.07) 1.4px, transparent 1.4px);
+  background-size: 26px 26px;
+}
+/* soft paper vignette / grain */
+.stage::before{
+  content:"";
+  position:absolute; inset:0;
+  background:
+    radial-gradient(ellipse at top left, rgba(255,255,255,0.5), transparent 55%),
+    radial-gradient(ellipse at bottom right, rgba(0,0,0,0.05), transparent 55%);
+  pointer-events:none;
+  z-index:1;
+}
+
+/* ---- diary page tab (top bar replacement) ---- */
+.pagetab{
+  position:absolute; top:0; left:50%; transform:translateX(-50%) rotate(-1.5deg);
+  background:var(--yellow);
+  padding:8px 26px 12px;
+  border-radius:0 0 12px 12px;
+  box-shadow:0 4px 10px rgba(0,0,0,0.12);
+  font-family:'Caveat', cursive;
+  font-weight:700;
+  font-size:20px;
+  color:var(--ink);
+  z-index:20;
+  white-space:nowrap;
+}
+.pagetab .pgnum{ color:var(--ink-soft); font-size:16px; margin-left:8px; }
+
+.slide{
+  position:absolute; inset:0;
+  display:none;
+  flex-direction:column;
+  justify-content:center;
+  padding:110px 110px 100px;
+  opacity:0;
+  z-index:2;
+}
+.slide.active{
+  display:flex;
+  animation: rise 0.6s cubic-bezier(.2,.8,.2,1) forwards;
+}
+@keyframes rise{
+  from{ opacity:0; transform:translateY(16px) rotate(-0.3deg); }
+  to{ opacity:1; transform:translateY(0) rotate(0); }
+}
+
+/* ---- washi tape ---- */
+.washi{
+  position:absolute;
+  height:34px;
+  opacity:0.85;
+  box-shadow:0 2px 4px rgba(0,0,0,0.08);
+}
+.washi.stripe{
+  background-image: repeating-linear-gradient(45deg, rgba(255,255,255,0.55) 0 8px, transparent 8px 16px);
+}
+.washi::before, .washi::after{ content:none; }
+
+/* ---- sticker badge (replaces version-badge) ---- */
+.sticker-badge{
+  display:inline-flex; align-items:center; gap:8px;
+  font-family:'Caveat', cursive;
+  font-weight:700;
+  font-size:20px;
+  color:var(--ink);
+  background:var(--white);
+  border:3px dashed var(--ink);
+  padding:5px 16px;
+  border-radius:50px;
+  width:fit-content;
+  margin-bottom:22px;
+  transform:rotate(-2deg);
+}
+.sticker-badge .tag{
+  padding:3px 12px;
+  border-radius:20px;
+  font-weight:700;
+  font-size:14px;
+  font-family:'Kalam',cursive;
+  color:var(--ink);
+  letter-spacing:0.3px;
+}
+.tag.feature{ background:var(--mint); }
+.tag.fix{ background:var(--yellow); }
+.tag.security{ background:var(--coral); color:var(--white); }
+.tag.info{ background:var(--purple); color:var(--white); }
+
+h1.title{
+  font-family:'Permanent Marker', cursive;
+  font-weight:400;
+  font-size:58px;
+  line-height:1.08;
+  margin-bottom:16px;
+  color:var(--ink);
+  position:relative;
+  width:fit-content;
+}
+h1.title .hl{
+  position:relative;
+  white-space:nowrap;
+}
+h1.title .hl::before{
+  content:"";
+  position:absolute;
+  left:-6px; right:-6px; bottom:6px; top:38%;
+  background:var(--hlcolor, var(--yellow));
+  z-index:-1;
+  transform:rotate(-0.6deg);
+  opacity:0.75;
+  border-radius:3px;
+}
+p.subtitle{
+  font-family:'Caveat', cursive;
+  font-size:24px;
+  font-weight:500;
+  color:var(--ink-soft);
+  max-width:720px;
+  margin-bottom:34px;
+  line-height:1.35;
+}
+
+.changelog{
+  display:flex; flex-wrap:wrap; gap:20px;
+  max-width:880px;
+}
+.entry{
+  position:relative;
+  background:var(--stickycolor, var(--yellow-soft));
+  padding:16px 20px 16px 18px;
+  width:390px;
+  min-height:96px;
+  box-shadow:0 6px 10px rgba(0,0,0,0.12);
+  opacity:0;
+  transform:translateY(14px) rotate(var(--rot,-2deg));
+  animation: stickin 0.5s ease forwards;
+}
+.entry::before{
+  content:"";
+  position:absolute;
+  top:-10px; left:calc(50% - 22px);
+  width:44px; height:20px;
+  background:rgba(255,255,255,0.65);
+  border:1px solid rgba(0,0,0,0.05);
+  transform:rotate(-3deg);
+}
+.entry.n1{ animation-delay:0.12s; --rot:-2deg; } .entry.n2{ animation-delay:0.28s; --rot:1.5deg; }
+.entry.n3{ animation-delay:0.44s; --rot:-1deg; } .entry.n4{ animation-delay:0.6s; --rot:2deg; }
+@keyframes stickin{ to{ opacity:1; transform:translateY(0) rotate(var(--rot,-2deg)); } }
+
+.entry .body{ font-family:'Kalam',cursive; font-size:16.5px; line-height:1.45; color:var(--ink); }
+.entry .body b{ font-weight:700; }
+.entry .body span.dim{ color:var(--ink-soft); font-size:15px; }
+.entry .mark{ font-family:'Permanent Marker',cursive; font-size:18px; margin-right:6px; }
+
+/* footer note card */
+.quote-strip{
+  margin-top:30px;
+  font-family:'Caveat', cursive;
+  font-size:22px;
+  font-weight:700;
+  color:var(--ink);
+  background:var(--white);
+  padding:14px 22px;
+  max-width:640px;
+  box-shadow:0 5px 8px rgba(0,0,0,0.1);
+  transform:rotate(-1deg);
+  position:relative;
+}
+
+/* nav dots -> sticker dots */
+.nav{
+  position:absolute; bottom:26px; left:0; right:0;
+  display:flex; justify-content:center; gap:12px;
+  z-index:20;
+}
+.nav .d{
+  width:16px; height:16px; border-radius:50%;
+  background:var(--paper-shadow);
+  border:2px solid var(--ink);
+  cursor:pointer;
+  transition:all 0.25s;
+  opacity:0.5;
+}
+.nav .d.active{ background:var(--pink); width:16px; opacity:1; transform:scale(1.25) rotate(-8deg); }
+
+.hint{
+  position:absolute; bottom:26px; right:34px;
+  font-family:'Caveat', cursive;
+  font-size:18px;
+  font-weight:700;
+  color:var(--ink-soft);
+  z-index:20;
+  transform:rotate(-2deg);
+}
+
+/* ---- polaroid holding the sketch ---- */
+.polaroid{
+  position:absolute;
+  top:90px; right:90px;
+  width:250px;
+  background:var(--white);
+  padding:14px 14px 34px;
+  box-shadow:0 10px 18px rgba(0,0,0,0.18);
+  transform:rotate(var(--tilt, 5deg));
+  z-index:5;
+}
+.polaroid .frame{
+  width:100%; aspect-ratio:1/1;
+  background:var(--frame-bg, var(--sky-soft));
+  overflow:visible;
+  display:flex; align-items:center; justify-content:center;
+}
+.polaroid .frame svg{ width:82%; height:82%; overflow:visible; }
+.polaroid .cap{
+  font-family:'Caveat', cursive;
+  font-weight:700;
+  font-size:19px;
+  text-align:center;
+  margin-top:10px;
+  color:var(--ink);
+}
+.polaroid path, .polaroid circle, .polaroid line, .polaroid polyline{
+  fill:none;
+  stroke:var(--ink);
+  stroke-width:3;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  stroke-dasharray:1;
+  stroke-dashoffset:1;
+  pathLength:1;
+}
+.slide.active .polaroid path,
+.slide.active .polaroid circle,
+.slide.active .polaroid line,
+.slide.active .polaroid polyline{
+  animation: draw 1.3s ease forwards;
+}
+@keyframes draw{ from{ stroke-dashoffset:1; } to{ stroke-dashoffset:0; } }
+.polaroid .d1{ animation-delay:0.1s; }
+.polaroid .d2{ animation-delay:0.5s; }
+.polaroid .d3{ animation-delay:0.9s; }
+.polaroid .d4{ animation-delay:1.25s; }
+
+/* washi tape corners on the polaroid */
+.polaroid .tapecorner{
+  position:absolute;
+  width:60px; height:26px;
+  opacity:0.85;
+  box-shadow:0 1px 3px rgba(0,0,0,0.1);
+}
+
+/* ---- doodle stickers ---- */
+.sticker{
+  position:absolute;
+  z-index:6;
+  filter:drop-shadow(0 3px 4px rgba(0,0,0,0.12));
+}
+
+/* ---- title slide specific ---- */
+#s0{ align-items:center; text-align:center; }
+#s0 .boot{
+  font-family:'Caveat', cursive;
+  color:var(--pink);
+  font-weight:700;
+  font-size:22px;
+  margin-bottom:20px;
+  min-height:24px;
+}
+#s0 h1{
+  font-size:82px;
+  text-align:center;
+  margin:0 auto 16px;
+}
+#s0 p.subtitle{ text-align:center; margin:0 auto 26px; font-size:26px; }
+#s0 .badges{ display:flex; gap:14px; justify-content:center; flex-wrap:wrap; }
+#s0 .badges .sticker-badge{ margin-bottom:0; }
+#s0 .badges .sticker-badge:nth-child(1){ transform:rotate(-3deg); }
+#s0 .badges .sticker-badge:nth-child(2){ transform:rotate(2deg); }
+#s0 .badges .sticker-badge:nth-child(3){ transform:rotate(-1.5deg); }
+
+/* closing slide */
+#s4 .roadmap{
+  max-width:780px;
+  display:flex; flex-direction:column; gap:14px;
+}
+#s4 .roadmap li{
+  list-style:none;
+  font-family:'Kalam',cursive;
+  font-size:17px;
+  color:var(--ink);
+  padding:12px 16px 12px 44px;
+  position:relative;
+  background:var(--purple-soft);
+  box-shadow:0 4px 7px rgba(0,0,0,0.08);
+  transform:rotate(-1deg);
+}
+#s4 .roadmap li:nth-child(2){ transform:rotate(1deg); background:var(--sky-soft); }
+#s4 .roadmap li:nth-child(3){ transform:rotate(-1.2deg); background:var(--pink-soft); }
+#s4 .roadmap li::before{
+  content:"";
+  position:absolute; left:14px; top:50%; transform:translateY(-50%);
+  width:16px; height:16px;
+  border:2.5px solid var(--ink);
+  border-radius:3px;
+}
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <div class="pagetab">cate's month 3 diary <span class="pgnum">pg <b id="curNum">1</b>/<span id="totalNum">5</span></span></div>
+
+  <!-- SLIDE 0: TITLE -->
+  <div class="slide active" id="s0">
+    <div class="boot" id="bootText">✏️ turning the page...</div>
+    <h1 class="title" style="font-size:82px;"><span class="hl" style="--hlcolor:var(--pink-soft);">Month 3</span></h1>
+    <p class="subtitle">the highlight reel from KamiLimu Cohort 10 — bright, messy, real ✨</p>
+    <div class="badges">
+      <span class="sticker-badge"><span class="tag feature">NEW</span> Human-Centered Design</span>
+      <span class="sticker-badge"><span class="tag fix">FIXED</span> Speaking Up</span>
+      <span class="sticker-badge"><span class="tag security">PATCHED</span> Blue Team Logging</span>
+    </div>
+
+    <!-- scattered doodles -->
+    <svg class="sticker" style="top:70px; left:90px; width:70px; transform:rotate(-12deg);" viewBox="0 0 60 60"><path d="M30 4 L36 22 L55 22 L39 34 L45 52 L30 40 L15 52 L21 34 L5 22 L24 22 Z" fill="var(--yellow)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/></svg>
+    <svg class="sticker" style="top:130px; right:120px; width:56px; transform:rotate(10deg);" viewBox="0 0 60 60"><path d="M30 52 C10 36 4 22 14 12 C22 4 30 10 30 18 C30 10 38 4 46 12 C56 22 50 36 30 52 Z" fill="var(--pink)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/></svg>
+    <svg class="sticker" style="bottom:120px; left:130px; width:64px; transform:rotate(-6deg);" viewBox="0 0 80 40"><path d="M4 30 Q20 4 36 20 Q52 36 76 10" fill="none" stroke="var(--sky)" stroke-width="4" stroke-linecap="round"/><path d="M64 6 L76 10 L70 22" fill="none" stroke="var(--sky)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <svg class="sticker" style="bottom:90px; right:100px; width:60px; transform:rotate(8deg);" viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="var(--mint)" stroke="var(--ink)" stroke-width="2"/><text x="30" y="37" font-family="Permanent Marker" font-size="14" fill="var(--ink)" text-anchor="middle">yay!</text></svg>
+  </div>
+
+  <!-- SLIDE 1: HCD -->
+  <div class="slide" id="s1">
+    <div class="polaroid" style="--tilt:6deg; --frame-bg:var(--mint-soft);">
+      <div class="washi stripe tapecorner" style="background:var(--mint); top:-14px; left:-16px; transform:rotate(-40deg);"></div>
+      <div class="washi stripe tapecorner" style="background:var(--mint); top:-14px; right:-16px; transform:rotate(40deg);"></div>
+      <div class="frame">
+        <svg viewBox="0 0 200 200">
+          <path class="d1" pathLength="1" d="M20 60 Q60 20 100 60 Q60 100 20 60 Z"/>
+          <circle class="d1" pathLength="1" cx="60" cy="60" r="14"/>
+          <circle class="d2" pathLength="1" cx="150" cy="55" r="22"/>
+          <path class="d2" pathLength="1" d="M140 75 L160 75 M143 82 L157 82"/>
+          <path class="d2" pathLength="1" d="M150 33 L150 20 M132 40 L122 30 M168 40 L178 30"/>
+          <path class="d3" pathLength="1" d="M40 140 Q40 170 90 170 Q140 170 150 140" />
+          <path class="d3" pathLength="1" d="M142 132 L152 140 L160 130"/>
+          <path class="d3" pathLength="1" d="M150 155 Q160 180 120 185 Q60 190 45 165"/>
+          <path class="d4" pathLength="1" d="M52 172 L44 165 L38 176"/>
+        </svg>
+      </div>
+      <div class="cap">observe → ideate → test</div>
+    </div>
+    <svg class="sticker" style="top:340px; right:130px; width:44px; transform:rotate(-15deg);" viewBox="0 0 60 60"><path d="M30 4 L36 22 L55 22 L39 34 L45 52 L30 40 L15 52 L21 34 L5 22 L24 22 Z" fill="var(--yellow)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/></svg>
+
+    <div class="sticker-badge"><span class="tag feature">NEW FEATURE</span> unlocked this release</div>
+    <h1 class="title"><span class="hl" style="--hlcolor:var(--mint-soft);">Human-Centered Design</span></h1>
+    <p class="subtitle">"when something's hard to use, it's the design's fault — not the user's" 💭</p>
+    <div class="changelog">
+      <div class="entry n1" style="--stickycolor:var(--mint-soft);"><div class="body"><span class="mark">+</span><b>Observe → Ideate → Prototype → Test</b> <span class="dim">— it's a loop, not a checklist. good teams circle back as they learn more.</span></div></div>
+      <div class="entry n2" style="--stickycolor:var(--yellow-soft);"><div class="body"><span class="mark">+</span><b>Affordances, signifiers, feedback, mappings, constraints, models</b> <span class="dim">— the 6 things that decide if something feels easy or impossible.</span></div></div>
+      <div class="entry n3" style="--stickycolor:var(--sky-soft);"><div class="body"><span class="mark">+</span><b>Validate the problem before the solution</b> <span class="dim">— go talk to a real farmer, not a friend pretending to be one.</span></div></div>
+      <div class="entry n4" style="--stickycolor:var(--pink-soft);"><div class="body"><span class="mark">+</span><b>Responsible computing, every stage</b> <span class="dim">— privacy, fairness, access, transparency, accountability, sustainability.</span></div></div>
+    </div>
+  </div>
+
+  <!-- SLIDE 2: PUBLIC SPEAKING -->
+  <div class="slide" id="s2">
+    <div class="polaroid" style="--tilt:-5deg; --frame-bg:var(--yellow-soft);">
+      <div class="washi stripe tapecorner" style="background:var(--yellow); top:-14px; left:-16px; transform:rotate(-40deg);"></div>
+      <div class="washi stripe tapecorner" style="background:var(--yellow); top:-14px; right:-16px; transform:rotate(40deg);"></div>
+      <div class="frame">
+        <svg viewBox="0 0 200 200">
+          <path class="d1" pathLength="1" d="M85 30 Q85 15 100 15 Q115 15 115 30 L115 80 Q115 95 100 95 Q85 95 85 80 Z"/>
+          <path class="d1" pathLength="1" d="M65 65 Q65 105 100 105 Q135 105 135 65"/>
+          <path class="d2" pathLength="1" d="M100 105 L100 130"/>
+          <path class="d2" pathLength="1" d="M75 130 L125 130"/>
+          <path class="d3" pathLength="1" d="M145 45 Q160 60 145 75"/>
+          <path class="d3" pathLength="1" d="M158 35 Q182 60 158 85"/>
+          <path class="d4" pathLength="1" d="M20 150 Q20 165 35 165 L45 165 L40 180 L60 165 L75 165 Q90 165 90 150 L90 145 Q90 130 75 130 L35 130 Q20 130 20 145 Z"/>
+        </svg>
+      </div>
+      <div class="cap">mic drop moment 🎤</div>
+    </div>
+    <svg class="sticker" style="top:350px; right:150px; width:50px; transform:rotate(10deg);" viewBox="0 0 60 40"><text x="0" y="30" font-family="Permanent Marker" font-size="30" fill="var(--coral)" stroke="var(--ink)" stroke-width="0.5">!!</text></svg>
+
+    <div class="sticker-badge"><span class="tag fix">BUG FIX</span> patched this release</div>
+    <h1 class="title"><span class="hl" style="--hlcolor:var(--yellow-soft);">Speaking Up</span></h1>
+    <p class="subtitle">glossophobia hits 3 in 4 people — the fear was never the bug, staying silent was 🎙️</p>
+    <div class="changelog">
+      <div class="entry n1" style="--stickycolor:var(--yellow-soft);"><div class="body"><span class="mark">✓</span><b>Fear reframed as fuel</b> <span class="dim">— preparation + starting small + channeling nerves into presence.</span></div></div>
+      <div class="entry n2" style="--stickycolor:var(--pink-soft);"><div class="body"><span class="mark">✓</span><b>Props as metaphors, not decorations</b> <span class="dim">— prop → story → lesson → call to action.</span></div></div>
+      <div class="entry n3" style="--stickycolor:var(--mint-soft);"><div class="body"><span class="mark">✓</span><b>The 30-second rule</b> <span class="dim">— open with a question, fact, story, or silence before minds wander.</span></div></div>
+      <div class="entry n4" style="--stickycolor:var(--sky-soft);"><div class="body"><span class="mark">✓</span><b>Communication is a multiplier in tech</b> <span class="dim">— brilliant work no one can explain is invisible work.</span></div></div>
+    </div>
+  </div>
+
+  <!-- SLIDE 3: CYBERSECURITY -->
+  <div class="slide" id="s3">
+    <div class="polaroid" style="--tilt:5deg; --frame-bg:var(--coral-soft);">
+      <div class="washi stripe tapecorner" style="background:var(--coral); top:-14px; left:-16px; transform:rotate(-40deg);"></div>
+      <div class="washi stripe tapecorner" style="background:var(--coral); top:-14px; right:-16px; transform:rotate(40deg);"></div>
+      <div class="frame">
+        <svg viewBox="0 0 200 200">
+          <path class="d1" pathLength="1" d="M100 20 L150 38 L150 90 Q150 140 100 165 Q50 140 50 90 L50 38 Z"/>
+          <path class="d2" pathLength="1" d="M78 92 L94 108 L125 72"/>
+          <circle class="d3" pathLength="1" cx="150" cy="140" r="18"/>
+          <path class="d3" pathLength="1" d="M163 153 L180 170"/>
+          <path class="d4" pathLength="1" d="M20 150 L45 150 M20 160 L55 160 M20 170 L40 170"/>
+        </svg>
+      </div>
+      <div class="cap">stay safe out there 🛡️</div>
+    </div>
+    <svg class="sticker" style="top:350px; right:130px; width:48px; transform:rotate(-8deg);" viewBox="0 0 60 60"><path d="M12 32 L26 46 L48 16" fill="none" stroke="var(--mint)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+
+    <div class="sticker-badge"><span class="tag security">SECURITY PATCH</span> shipped this release</div>
+    <h1 class="title"><span class="hl" style="--hlcolor:var(--coral-soft);">Blue Team &amp; Logging</span></h1>
+    <p class="subtitle">every incident leaves a trail — logging is how a blue team reads it before it becomes a breach 🔎</p>
+    <div class="changelog">
+      <div class="entry n1" style="--stickycolor:var(--coral-soft);"><div class="body"><span class="mark">!</span><b>Indicators of Compromise</b> <span class="dim">— malicious IPs, domains, hashes, rogue accounts, persistence artifacts.</span></div></div>
+      <div class="entry n2" style="--stickycolor:var(--yellow-soft);"><div class="body"><span class="mark">!</span><b>What blue teams watch for</b> <span class="dim">— failed logins, new accounts, privilege changes, sketchy scripts, weird access.</span></div></div>
+      <div class="entry n3" style="--stickycolor:var(--sky-soft);"><div class="body"><span class="mark">!</span><b>Host, network &amp; web log sources</b> <span class="dim">— each one flags a different kind of attempted breach.</span></div></div>
+      <div class="entry n4" style="--stickycolor:var(--mint-soft);"><div class="body"><span class="mark">!</span><b>The threat landscape</b> <span class="dim">— brute force, malware, privilege escalation, insider threats, exfiltration.</span></div></div>
+    </div>
+  </div>
+
+  <!-- SLIDE 4: ROADMAP / CLOSING -->
+  <div class="slide" id="s4">
+    <div class="polaroid" style="--tilt:-6deg; --frame-bg:var(--purple-soft);">
+      <div class="washi stripe tapecorner" style="background:var(--purple); top:-14px; left:-16px; transform:rotate(-40deg);"></div>
+      <div class="washi stripe tapecorner" style="background:var(--purple); top:-14px; right:-16px; transform:rotate(40deg);"></div>
+      <div class="frame">
+        <svg viewBox="0 0 200 200">
+          <path class="d1" pathLength="1" d="M30 190 Q60 140 30 100 Q0 60 50 30 Q90 10 100 40"/>
+          <path class="d2" pathLength="1" d="M100 20 L100 70"/>
+          <path class="d2" pathLength="1" d="M100 22 L135 32 L100 45 Z"/>
+          <circle class="d3" pathLength="1" cx="140" cy="140" r="3"/>
+          <circle class="d3" pathLength="1" cx="155" cy="155" r="3"/>
+          <circle class="d3" pathLength="1" cx="170" cy="170" r="3"/>
+        </svg>
+      </div>
+      <div class="cap">to be continued... 🚩</div>
+    </div>
+
+    <div class="sticker-badge"><span class="tag info">v4.0 ROADMAP</span> known issues, still in progress</div>
+    <h1 class="title"><span class="hl" style="--hlcolor:var(--purple-soft);">Coming Next</span></h1>
+    <p class="subtitle">an honest diary entry, not just a highlight reel 📝</p>
+    <ul class="roadmap">
+      <li>still building the muscle of speaking with zero notes, not just fewer nerves.</li>
+      <li>want more reps validating with real field users, not just teammates.</li>
+      <li>going deeper into log analysis tools, beyond just knowing what to look for.</li>
+    </ul>
+    <div class="quote-strip">"every speaker, designer &amp; analyst you admire started exactly where you are right now" — end of month 3 ✏️</div>
+  </div>
+
+  <div class="nav" id="navDots"></div>
+  <div class="hint">flip pages: ← → or click ✌️</div>
+</div>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+const dotsWrap = document.getElementById('navDots');
+const curNum = document.getElementById('curNum');
+document.getElementById('totalNum').textContent = slides.length;
+let idx = 0;
+
+slides.forEach((_,i)=>{
+  const d = document.createElement('div');
+  d.className = 'd' + (i===0 ? ' active':'');
+  d.addEventListener('click', ()=> goTo(i));
+  dotsWrap.appendChild(d);
+});
+const dots = document.querySelectorAll('.nav .d');
+
+function goTo(i){
+  if(i<0 || i>=slides.length) return;
+  slides[idx].classList.remove('active');
+  dots[idx].classList.remove('active');
+  idx = i;
+  const el = slides[idx];
+  el.classList.remove('active');
+  void el.offsetWidth;
+  el.classList.add('active');
+  dots[idx].classList.add('active');
+  curNum.textContent = idx+1;
+}
+
+document.addEventListener('keydown', e=>{
+  if(e.key==='ArrowRight' || e.key===' ') goTo(idx+1);
+  if(e.key==='ArrowLeft') goTo(idx-1);
+});
+document.querySelector('.stage').addEventListener('click', (e)=>{
+  if(e.target.closest('.nav')) return;
+  const w = window.innerWidth;
+  if(e.clientX > w/2) goTo(idx+1); else goTo(idx-1);
+});
+</script>
+</body>
+</html>
